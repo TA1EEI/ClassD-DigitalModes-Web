@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassD-DigitalModes-Web | Browser-Based VHF EMI Digital Mode Transmitter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-row">
+        <h1>ClassD-DigitalModes-Web</h1>
+        <span class="badge">Web Audio EMI PoC</span>
+      </div>
+      <p class="subtitle">
+        Zero-install browser transmitter for <strong>Feld Hell (122.5 baud)</strong> and
+        <strong>Robot 8 B&amp;W SSTV</strong> via commodity Class-D audio amplifier VHF harmonic leakage.
+      </p>
+    </header>
+
+    <main>
+      
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="hell" role="tab">Feld Hell (122.5 baud)</button>
+        <button class="tab-btn" data-tab="sstv" role="tab">Robot 8 B&amp;W SSTV</button>
+      </div>
+
+     
+      <section id="panel-hell" class="card tab-panel active">
+        <div class="field">
+          <label for="hell-text">Transmission Text</label>
+          <input
+            type="text"
+            id="hell-text"
+            value="CQ CQ DE TA1EEI TA1EEI PSE K"
+            maxlength="120"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="hell-tone">
+              Subcarrier Tone (MCW): <span id="hell-tone-val">900 Hz</span>
+            </label>
+            <input type="range" id="hell-tone" min="500" max="1500" step="50" value="900" />
+          </div>
+
+          <div class="field inline-group">
+            <div>
+              <label for="hell-repeat">Repeat Count</label>
+              <input type="number" id="hell-repeat" min="1" max="10" value="1" />
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="hell-invert" />
+              Invert Vertical Scan
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Bitmap Preview (7-Row Column Scan)</label>
+          <canvas id="hell-preview" width="560" height="70"></canvas>
+        </div>
+      </section>
+
+      
+      <section id="panel-sstv" class="card tab-panel">
+        <div class="sstv-layout">
+          <div class="sstv-preview-box">
+            <canvas id="sstv-canvas" width="160" height="120"></canvas>
+            <span class="caption">160 &times; 120 Grayscale (VIS 0x02)</span>
+          </div>
+
+          <div class="sstv-controls">
+            <div class="field">
+              <label for="sstv-file">Load Custom Image</label>
+              <input type="file" id="sstv-file" accept="image/*" />
+            </div>
+
+            <div class="field inline-row">
+              <div style="flex: 1;">
+                <label for="sstv-callsign">Test Card Callsign</label>
+                <input type="text" id="sstv-callsign" value="TA1EEI" maxlength="12" spellcheck="false" />
+              </div>
+              <button type="button" id="btn-testcard" class="btn-secondary">Generate Test Card</button>
+            </div>
+
+            <div class="field">
+              <label for="sstv-contrast">
+                Contrast Boost: <span id="sstv-contrast-val">1.2x</span>
+              </label>
+              <input type="range" id="sstv-contrast" min="0.5" max="2.5" step="0.1" value="1.2" />
+            </div>
+
+            <div class="field">
+              <label for="sstv-linetime">
+                Line Duration (Slant Trim): <span id="sstv-linetime-val">66.65 ms</span>
+              </label>
+              <input type="range" id="sstv-linetime" min="65.00" max="67.50" step="0.05" value="66.65" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="card">
+        <h2>RF / Ultrasonic Modulation Stage</h2>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="output-mode">Output Mode</label>
+            <select id="output-mode">
+              <option value="rf">Class-D Ultrasonic AM Envelope (VHF EMI)</option>
+              <option value="direct">Direct Baseband Audio (Decoder Verification)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="carrier-freq">
+              Ultrasonic Carrier (f<sub>u</sub>): <span id="carrier-freq-val">17500 Hz</span>
+            </label>
+            <input type="range" id="carrier-freq" min="15000" max="22000" step="100" value="17500" />
+            <small id="bandwidth-text" class="hint"></small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="mod-depth">
+              AM Modulation Depth (&mu;): <span id="mod-depth-val">95%</span>
+            </label>
+            <input type="range" id="mod-depth" min="0.50" max="1.00" step="0.05" value="0.95" />
+          </div>
+
+          <div class="field">
+            <label for="master-gain">
+              Output Gain: <span id="master-gain-val">90%</span>
+            </label>
+            <input type="range" id="master-gain" min="0.10" max="1.00" step="0.05" value="0.90" />
+          </div>
+        </div>
+      </section>
+
+     
+      <section class="card">
+        <div class="transport-row">
+          <button type="button" id="btn-tx" class="btn-primary">Transmit</button>
+          <button type="button" id="btn-stop" class="btn-danger" disabled>Stop</button>
+          <button type="button" id="btn-wav" class="btn-secondary">Export WAV</button>
+        </div>
+
+        <div class="telemetry">
+          <span id="status-text">Idle</span>
+          <span id="duration-text">Duration: --</span>
+        </div>
+
+        <div class="progress-bar">
+          <div id="progress-fill"></div>
+        </div>
+
+        <canvas id="scope-canvas" width="760" height="100"></canvas>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        For educational, EMC, and amateur radio side-channel research only. Operate in compliance with local RF regulations.
+      </p>
+    </footer>
+  </div>
+
+  <script src="dsp.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
